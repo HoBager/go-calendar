@@ -31,7 +31,6 @@ func Init(filename string) error {
 }
 
 func Error(msg string) {
-	msg = fmt.Sprintln("ERROR", msg)
 	err := logger.errorLog.Output(2, msg)
 	if err != nil {
 		fmt.Println("logger log error:", err)
@@ -40,7 +39,6 @@ func Error(msg string) {
 }
 
 func Info(msg string) {
-	msg = fmt.Sprintln("INFO", msg)
 	err := logger.infoLog.Output(2, msg)
 	if err != nil {
 		fmt.Println("logger log info error:", err)

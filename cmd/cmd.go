@@ -97,6 +97,7 @@ func (c *Cmd) executor(input string) {
 			fmt.Println("Ошибка добавления:", err)
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
+			return
 		} else {
 			message := fmt.Sprintln("Событие:", e.Title, "добавлено")
 			fmt.Println(message)
@@ -118,14 +119,14 @@ func (c *Cmd) executor(input string) {
 		if err != nil {
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
+			return
 		}
-		fmt.Println("Введите номер события которое хотите обновить")
-		e, err := c.calendar.ChooseEvent(variants)
+
+		e, err := c.calendar.ChooseEvent(variants, "Введите номер события которое хотите обновить")
 		if err != nil {
 			fmt.Println(err)
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
-
 			return
 		}
 		err = c.calendar.EditEvent(e.ID, title, date, priority)
@@ -154,9 +155,10 @@ func (c *Cmd) executor(input string) {
 			fmt.Println(err)
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
+			return
 		}
-		fmt.Println("Введите номер события которое хотите удалить")
-		e, err := c.calendar.ChooseEvent(variants)
+
+		e, err := c.calendar.ChooseEvent(variants, "Введите номер события которое хотите удалить")
 		if err != nil {
 			fmt.Println(err)
 			c.AddLog(err.Error())
@@ -168,6 +170,7 @@ func (c *Cmd) executor(input string) {
 			fmt.Println(err)
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
+			return
 		}
 	case "reminder":
 		if len(parts) < 3 {
@@ -185,9 +188,10 @@ func (c *Cmd) executor(input string) {
 			fmt.Println(err)
 			c.AddLog(err.Error())
 			logger.Error(err.Error())
+			return
 		}
-		fmt.Println("Введите номер события к которому создать напоминание")
-		e, err := c.calendar.ChooseEvent(variants)
+		fmt.Println()
+		e, err := c.calendar.ChooseEvent(variants, "Введите номер события к которому создать напоминание")
 		if err != nil {
 			fmt.Println(err)
 			c.AddLog(err.Error())
@@ -225,8 +229,12 @@ func (c *Cmd) executor(input string) {
 		title := parts[1]
 		searchResults, err := c.calendar.Search(title)
 		if err != nil {
+			fmt.Println(err)
+			c.AddLog(err.Error())
+			logger.Error(err.Error())
+
 		}
-		e, err := c.calendar.ChooseEvent(searchResults)
+		e, err := c.calendar.ChooseEvent(searchResults, "Выберите событие к которому хотите создать напоминание")
 		if err != nil {
 			fmt.Println(err)
 			c.AddLog(err.Error())
@@ -255,6 +263,12 @@ func (c *Cmd) executor(input string) {
 		help()
 	case "exit":
 		close(c.calendar.Notification)
+		err := c.calendar.Save()
+		if err != nil {
+			c.AddLog(err.Error())
+			logger.Error(err.Error())
+			return
+		}
 		os.Exit(0)
 	default:
 		message := fmt.Sprintln("Неизвестная команда:", cmd)

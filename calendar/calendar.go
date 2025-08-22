@@ -127,7 +127,7 @@ func (c *Calendar) Search(title string) (map[string]*events.Event, error) {
 var chooseEventListEmptyError = errors.New("choose event list is empty")
 var chooseEventKeyNotFoundError = errors.New("choose event key not found")
 
-func (c *Calendar) ChooseEvent(e map[string]*events.Event) (*events.Event, error) {
+func (c *Calendar) ChooseEvent(e map[string]*events.Event, msg string) (*events.Event, error) {
 	chooseMap := make(map[string]*events.Event)
 	var index int64 = 1
 	fmt.Println("--------------------------------------------------------------------------------")
@@ -136,24 +136,34 @@ func (c *Calendar) ChooseEvent(e map[string]*events.Event) (*events.Event, error
 	} else {
 		for _, e := range e {
 			key := strconv.FormatInt(index, 10)
-			fmt.Println(key+".", e.Title+" - "+e.StartAt.Format("02.01.2006  15:04:05"))
 			chooseMap[key] = e
 			index++
 		}
 	}
 
-	scanner := bufio.NewScanner(os.Stdin)
+	if len(chooseMap) == 1 {
+		e, ok := chooseMap["1"]
+		if !ok {
+			return &events.Event{}, chooseEventKeyNotFoundError
+		}
+		return e, nil
+	} else {
+		fmt.Println(msg)
+		for key, e := range chooseMap {
+			fmt.Println(key+".", e.Title+" - "+e.StartAt.Format("02.01.2006  15:04:05"))
+		}
+		scanner := bufio.NewScanner(os.Stdin)
 
-	scanner.Scan()
-	line := scanner.Text()
-	event, ok := chooseMap[line]
-	if !ok {
-		return &events.Event{}, chooseEventKeyNotFoundError
+		scanner.Scan()
+		line := scanner.Text()
+		event, ok := chooseMap[line]
+		if !ok {
+			return &events.Event{}, chooseEventKeyNotFoundError
+		}
+		fmt.Println()
+		fmt.Println("--------------------------------------------------------------------------------")
+		return event, nil
 	}
-	fmt.Println()
-	fmt.Println("--------------------------------------------------------------------------------")
-	return event, nil
-
 }
 
 func (c *Calendar) EditEvent(key string, title string, dateStr string, priority events.Priority) error {
