@@ -1,18 +1,26 @@
 package main
 
 import (
-	"fmt"
 	"github.com/HoBager/events-calendar/calendar"
-	"github.com/HoBager/events-calendar/events"
-	"time"
+	"github.com/HoBager/events-calendar/cmd"
+	"github.com/HoBager/events-calendar/logger"
+	"github.com/HoBager/events-calendar/storage"
 )
 
 func main() {
-	e := events.Event{ // создаем событие типа Event
-		Title:   "Встреча",
-		StartAt: time.Now(), // простая работа с датой :)
+	s := storage.NewJsonStorage("storage.json")
+	c := calendar.NewCalendar(s)
+	err := logger.Init("app.log")
+	if err != nil {
+		return
 	}
-	calendar.AddEvent("event1", e)    // добавляем событие в календарь
-	fmt.Println("Календарь обновлён") // сообщаем о результате
-	fmt.Scanln()
+	cli := cmd.NewCmd(c)
+
+	err = c.Load()
+	if err != nil {
+		return
+	}
+	cli.Run()
+
+	defer c.Save()
 }
